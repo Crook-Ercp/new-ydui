@@ -13,6 +13,9 @@ logs/
 *.bak-*
 *.old
 
+# ---- 打包产物 ----
+dist/
+
 # ---- 系统垃圾 ----
 Thumbs.db
 desktop.ini

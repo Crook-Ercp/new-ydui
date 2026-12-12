@@ -2,7 +2,23 @@
 
 一个本地的视频/音频下载小工具：双击 `launch.bat` 启动后，浏览器自动打开 `http://127.0.0.1:2333`，在网页上粘贴链接即可下载（支持 B 站、YouTube 等 yt-dlp 能解析的站点），下载文件保存在程序目录的 `downloads` 文件夹。
 
-本仓库只放**脚本与文档**，不包含 `ydui.exe`、`ffmpeg.exe`、`yt-dlp.exe`、`aria2c.exe`、`node.exe` 这些二进制文件（体积过大）。程序请到 [Releases](../../releases) 页面下载。
+## 直接下载（推荐，免编译 / 免 Git）
+
+[**ydui-win64-portable-v1.0.0.zip (约 105 MB)**](https://github.com/Crook-Ercp/new-ydui/releases/download/v1.0.0/ydui-win64-portable-v1.0.0.zip)
+
+下载后解压，进入 `ydui` 文件夹，双击 `launch.bat` 即可。压缩包里已经带了全部依赖：
+
+| 组件 | 版本 | 用途 |
+|---|---|---|
+| `ydui.exe` | 自编译版 | 主程序（Rust + Actix Web 网页界面） |
+| `yt-dlp.exe` | 2026.11.23 | 解析与下载引擎 |
+| `ffmpeg.exe` | 7.1 (gyan essentials) | 音视频合并（DASH 分离流必需） |
+| `aria2c.exe` | aria2-next 3.1.3 | 可选的多线程下载模式 |
+| `node.exe` | v24.21.0 | 供 yt-dlp 计算 YouTube n-challenge 签名 |
+
+压缩包 SHA256：`5B7F3B7662B0FF9A3C7BDE5EB75E5954D50B603AEDAAB176ED25BD56D69BA997`
+
+> 压缩包里**没有** `cookies.txt`（含登录凭据，不能公开）。仓库本身只存脚本与文档，二进制全部通过 [Releases](../../releases) 分发。
 
 ## 文件说明
 
@@ -16,11 +32,11 @@
 
 ## 使用方法
 
-1. 到 [Releases](../../releases) 下载最新版本的压缩包，解压到任意目录（路径不要含特殊字符）。
-2. 确认解压后的目录里同时存在：`ydui.exe`、`yt-dlp.exe`、`ffmpeg.exe`、`aria2c.exe`、`node.exe`、`launch.bat`、`yt-dlp.conf`。
-3. 把 `cookies.txt`（如果需要下载需要登录的站点）放在同一目录。
+1. 打开 [Releases](../../releases)，下载最新的 `ydui-win64-portable-vX.Y.Z.zip`，解压到任意目录（路径不要含中文或特殊字符更稳）。
+2. 进入解压出来的 `ydui` 文件夹，确认里面有：`ydui.exe`、`yt-dlp.exe`、`ffmpeg.exe`、`aria2c.exe`、`node.exe`、`launch.bat`、`yt-dlp.conf`。
+3. 需要下载登录后才能看的站点时，自己放一份 `cookies.txt` 到同一目录（压缩包不含它）。
 4. 双击 `launch.bat`。首次运行会弹出防火墙提示，允许即可。
-5. 浏览器打开 `http://127.0.0.1:2333`，粘贴链接开始下载。
+5. 浏览器自动打开 `http://127.0.0.1:2333`，粘贴链接开始下载，文件落在 `downloads` 文件夹。
 
 > 不要直接双击 `ydui.exe`，请用 `launch.bat` 启动——它负责设置好工具查找路径。
 

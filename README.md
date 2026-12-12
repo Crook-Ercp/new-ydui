@@ -16,7 +16,7 @@
 | `aria2c.exe` | aria2-next 3.1.3 | 可选的多线程下载模式 |
 | `node.exe` | v24.21.0 | 供 yt-dlp 计算 YouTube n-challenge 签名 |
 
-压缩包 SHA256：`5B7F3B7662B0FF9A3C7BDE5EB75E5954D50B603AEDAAB176ED25BD56D69BA997`
+压缩包的 SHA256 写在 [Release 说明](https://github.com/Crook-Ercp/new-ydui/releases/tag/v1.0.0) 里（本文件也在包内，所以在包内写自身哈希会自相矛盾）。
 
 > 压缩包里**没有** `cookies.txt`（含登录凭据，不能公开）。仓库本身只存脚本与文档，二进制全部通过 [Releases](../../releases) 分发。
 

@@ -402,6 +402,154 @@ fn snapshot_files(dir: &Path) -> HashSet<String> {
 }
 
 // ---------------------------------------------------------------------------
+// 浏览器 Cookie：预检数据库是否被浏览器独占锁定
+// ---------------------------------------------------------------------------
+
+/// 从自定义参数里解析 `--cookies-from-browser` 的值，例如 "brave" 或 "brave:Default"。
+fn browser_cookie_arg(custom_args: Option<&str>) -> Option<String> {
+    let args = split_args(custom_args?);
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if arg == "--cookies-from-browser" {
+            return iter.next().cloned();
+        }
+        if let Some(value) = arg.strip_prefix("--cookies-from-browser=") {
+            return Some(value.to_string());
+        }
+    }
+    None
+}
+
+/// Chromium 系浏览器在 Windows 上的 User Data 目录。
+fn chromium_user_data_dir(browser: &str) -> Option<PathBuf> {
+    let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    let roaming = std::env::var_os("APPDATA").map(PathBuf::from);
+    match browser {
+        "brave" => Some(local?.join("BraveSoftware").join("Brave-Browser").join("User Data")),
+        "chrome" | "chromium" => Some(local?.join("Google").join("Chrome").join("User Data")),
+        "edge" => Some(local?.join("Microsoft").join("Edge").join("User Data")),
+        "vivaldi" => Some(local?.join("Vivaldi").join("User Data")),
+        "opera" => Some(roaming?.join("Opera Software").join("Opera Stable")),
+        _ => None,
+    }
+}
+
+/// 浏览器给人看/写进提示文案的名字。
+fn browser_display_name(browser: &str) -> String {
+    match browser {
+        "brave" => "Brave".to_string(),
+        "chrome" | "chromium" => "Chrome".to_string(),
+        "edge" => "Edge".to_string(),
+        "vivaldi" => "Vivaldi".to_string(),
+        "opera" => "Opera".to_string(),
+        "firefox" => "Firefox".to_string(),
+        other => other.to_string(),
+    }
+}
+
+/// 该浏览器在 Windows 上的进程名。
+fn browser_image_name(browser: &str) -> Option<&'static str> {
+    Some(match browser {
+        "brave" => "brave.exe",
+        "chrome" | "chromium" => "chrome.exe",
+        "edge" => "msedge.exe",
+        "vivaldi" => "vivaldi.exe",
+        "opera" => "opera.exe",
+        _ => return None,
+    })
+}
+
+/// 收集 Cookie 数据库文件路径，支持 "brave" 与 "brave:Default" 两种写法。
+fn browser_cookie_db_paths(browser_arg: &str) -> Vec<PathBuf> {
+    let (browser, profile) = match browser_arg.split_once(':') {
+        Some((name, profile)) => (name, Some(profile)),
+        None => (browser_arg, None),
+    };
+    let Some(root) = chromium_user_data_dir(browser) else {
+        // Firefox 等非 Chromium 浏览器不会独占锁定数据库，不需要预检
+        return Vec::new();
+    };
+
+    let mut profiles: Vec<String> = Vec::new();
+    match profile {
+        Some(name) => profiles.push(name.to_string()),
+        // Opera 没有配置文件子目录
+        None if browser == "opera" => {}
+        None => {
+            profiles.push("Default".to_string());
+            if let Ok(entries) = fs::read_dir(&root) {
+                let mut others: Vec<String> = entries
+                    .filter_map(|entry| entry.ok())
+                    .filter_map(|entry| entry.file_name().into_string().ok())
+                    .filter(|name| name != "Default" && !name.starts_with('.'))
+                    .collect();
+                others.sort();
+                profiles.extend(others);
+            }
+        }
+    }
+
+    let dirs: Vec<PathBuf> = if profiles.is_empty() {
+        vec![root]
+    } else {
+        profiles.iter().map(|name| root.join(name)).collect()
+    };
+
+    let mut paths = Vec::new();
+    for dir in dirs {
+        // Chromium 100+ 把 Cookies 放在 Network 子目录，老版本直接在配置文件目录下
+        for candidate in [dir.join("Network").join("Cookies"), dir.join("Cookies")] {
+            if candidate.is_file() {
+                paths.push(candidate);
+            }
+        }
+    }
+    paths
+}
+
+/// 判断打开文件时的错误是不是「文件被别的进程独占打开」。
+fn is_sharing_violation(error: &std::io::Error) -> bool {
+    if error.kind() == std::io::ErrorKind::PermissionDenied {
+        return true;
+    }
+    // Windows：ERROR_SHARING_VIOLATION(32) / ERROR_LOCK_VIOLATION(33)
+    matches!(error.raw_os_error(), Some(32) | Some(33))
+}
+
+/// 返回被浏览器独占锁定的 Cookie 数据库路径；都能读时返回 None。
+///
+/// 浏览器运行时会把 Cookies 数据库以独占方式打开（防止 Cookie 被其他程序偷走），
+/// 这时系统层面的任何读取都会报 sharing violation，yt-dlp 的「复制数据库再解密」也就必然失败。
+fn locked_cookie_db(paths: &[PathBuf]) -> Option<PathBuf> {
+    for path in paths {
+        if let Err(error) = fs::File::open(path) {
+            if is_sharing_violation(&error) {
+                return Some(path.clone());
+            }
+        }
+    }
+    None
+}
+
+/// Chromium 127+ 的 App-Bound 加密：Local State 里会出现 app_bound_encrypted_key。
+/// 这类 Cookie 只有浏览器自己能解密，yt-dlp 读到也解不开（yt-dlp#10927）。
+fn uses_app_bound_encryption(browser_arg: &str) -> bool {
+    let browser = browser_arg.split(':').next().unwrap_or(browser_arg);
+    let Some(root) = chromium_user_data_dir(browser) else {
+        return false;
+    };
+    let Ok(raw) = fs::read_to_string(root.join("Local State")) else {
+        return false;
+    };
+    let Ok(json) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return false;
+    };
+    json.get("os_crypt")
+        .and_then(|crypt| crypt.get("app_bound_encrypted_key"))
+        .is_some()
+}
+
+// ---------------------------------------------------------------------------
 // yt-dlp 命令
 // ---------------------------------------------------------------------------
 
@@ -732,6 +880,42 @@ async fn run_download(req: DownloadRequest, id: String, data: web::Data<Arc<AppS
     }
     cleanup_task_logs(&base);
 
+    // 浏览器开着时 Cookie 数据库被独占锁定，yt-dlp 一定读不到 Cookie：
+    // 这里直接失败并说清原因，别让用户对着「退出码 1」干瞪眼。
+    if let Some(browser_arg) = browser_cookie_arg(req.custom_args.as_deref()) {
+        let browser = browser_arg.split(':').next().unwrap_or(&browser_arg);
+        let display = browser_display_name(browser);
+
+        if uses_app_bound_encryption(&browser_arg) {
+            set_failed(
+                &data,
+                &id,
+                format!(
+                    "{} 的 Cookie 使用 App-Bound 加密，yt-dlp 无法解密（上游限制）。请改用 Firefox 读取，或用扩展导出 cookies.txt 粘贴到「Cookie 内容」。",
+                    display
+                ),
+            )
+            .await;
+            cleanup_task_logs(&base);
+            return;
+        }
+
+        let paths = browser_cookie_db_paths(&browser_arg);
+        if locked_cookie_db(&paths).is_some() {
+            set_failed(
+                &data,
+                &id,
+                format!(
+                    "{} 正在运行，Cookie 数据库被浏览器独占锁定，yt-dlp 读不到登录状态。请完全退出 {} 后再重新下载。",
+                    display, display
+                ),
+            )
+            .await;
+            cleanup_task_logs(&base);
+            return;
+        }
+    }
+
     let mut completed = false;
     let mut last_error = String::from("未知错误");
 
@@ -924,6 +1108,111 @@ async fn handle_static_files(path: web::Path<String>) -> HttpResponse {
 async fn get_tasks(data: web::Data<Arc<AppState>>) -> Result<HttpResponse> {
     let downloads = data.downloads.read().await;
     Ok(HttpResponse::Ok().json(&*downloads))
+}
+
+#[derive(Deserialize)]
+struct BrowserCookieQuery {
+    browser: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct CloseBrowserRequest {
+    browser: String,
+}
+
+/// 预检：浏览器是不是正锁着 Cookie 数据库（锁着时 yt-dlp 必然读不到 Cookie）。
+async fn browser_cookies(query: web::Query<BrowserCookieQuery>) -> Result<HttpResponse> {
+    let browser_arg = query
+        .browser
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or("brave")
+        .to_string();
+    let browser = browser_arg
+        .split(':')
+        .next()
+        .unwrap_or(&browser_arg)
+        .to_string();
+    let paths = browser_cookie_db_paths(&browser_arg);
+    let locked = locked_cookie_db(&paths);
+
+    Ok(HttpResponse::Ok().json(json!({
+        "browser": browser,
+        "display": browser_display_name(&browser),
+        "supported": !paths.is_empty(),
+        "locked": locked.is_some(),
+        "path": locked.map(|path| path.to_string_lossy().into_owned()),
+        "app_bound": uses_app_bound_encryption(&browser_arg),
+    })))
+}
+
+/// 结束某浏览器的所有进程；force=false 时相当于点窗口的关闭按钮。
+fn taskkill_image(image: &str, force: bool) {
+    let mut cmd = std::process::Command::new("taskkill");
+    if force {
+        cmd.arg("/F");
+    }
+    let _ = cmd
+        .args(["/IM", image])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// 关闭浏览器，等它把 Cookie 数据库的独占锁释放掉。
+async fn close_browser(req: web::Json<CloseBrowserRequest>) -> Result<HttpResponse> {
+    let browser_arg = req.browser.trim().to_string();
+    let browser = browser_arg
+        .split(':')
+        .next()
+        .unwrap_or(&browser_arg)
+        .to_string();
+    let display = browser_display_name(&browser);
+
+    let Some(image) = browser_image_name(&browser) else {
+        return Ok(HttpResponse::Ok().json(json!({
+            "ok": false,
+            "locked": true,
+            "browser": browser,
+            "error": format!("暂不支持自动关闭 {}", display),
+        })));
+    };
+
+    let paths = browser_cookie_db_paths(&browser_arg);
+
+    // 先温和关闭（相当于点窗口的关闭按钮，下次启动还能恢复标签页）
+    taskkill_image(image, false);
+    for _ in 0..16 {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        if locked_cookie_db(&paths).is_none() {
+            return Ok(HttpResponse::Ok().json(json!({
+                "ok": true,
+                "locked": false,
+                "browser": browser,
+            })));
+        }
+    }
+
+    // Chromium 系浏览器会留后台常驻进程继续占着数据库，只能强制结束
+    taskkill_image(image, true);
+    for _ in 0..10 {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        if locked_cookie_db(&paths).is_none() {
+            return Ok(HttpResponse::Ok().json(json!({
+                "ok": true,
+                "locked": false,
+                "browser": browser,
+            })));
+        }
+    }
+
+    Ok(HttpResponse::Ok().json(json!({
+        "ok": false,
+        "locked": true,
+        "browser": browser,
+        "error": format!("{} 没有自动退出，请手动完全关闭后再重新下载", display),
+    })))
 }
 
 async fn list_downloads(data: web::Data<Arc<AppState>>) -> Result<HttpResponse> {
@@ -1621,6 +1910,8 @@ async fn main() -> std::io::Result<()> {
                         .route("/restart", web::post().to(restart_server))
                         .route("/ping", web::get().to(ping))
                         .route("/tasks", web::get().to(get_tasks))
+                        .route("/browser-cookies", web::get().to(browser_cookies))
+                        .route("/browser-cookies/close", web::post().to(close_browser))
                         .route("/ytdlp/version", web::get().to(ytdlp_version))
                         .route("/ytdlp/update", web::post().to(ytdlp_update)),
                 )

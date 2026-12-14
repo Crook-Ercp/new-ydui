@@ -395,10 +395,75 @@ class DownloadManager {
         return this.getPresetArgs().some(arg => arg.startsWith('--cookies-from-browser'));
     }
 
+    /**
+     * 浏览器运行时会把 Cookie 数据库独占锁住，yt-dlp 读不到 Cookie 必然失败。
+     * 提交下载前先预检，被锁时引导用户关闭浏览器再继续。
+     */
+    async ensureBrowserCookiesReady() {
+        const i18n = window.i18n;
+        const browser = this.presetBrowserSelect.value;
+
+        let state = null;
+        try {
+            const response = await fetch(`/api/browser-cookies?browser=${encodeURIComponent(browser)}`, { cache: 'no-store' });
+            if (response.ok) state = await response.json();
+        } catch (error) {
+            // 预检本身出错就别拦着下载，交给 yt-dlp 自己报错
+            return true;
+        }
+        if (!state || !state.supported || (!state.locked && !state.app_bound)) return true;
+
+        const display = state.display || browser;
+
+        // App-Bound 加密：Cookie 只有浏览器自己能解密，关浏览器也没用，只能换 Firefox 或导出 cookies.txt
+        if (state.app_bound) {
+            await this.confirmDialog({
+                title: i18n.getText('browser-cookie-appbound-title', { browser: display }),
+                message: i18n.getText('browser-cookie-appbound-message', { browser: display }),
+                warning: i18n.getText('browser-cookie-appbound-warning', { browser: display }),
+                confirmText: i18n.getText('confirm'),
+                cancelText: i18n.getText('cancel')
+            });
+            return false;
+        }
+        const confirmed = await this.confirmDialog({
+            title: i18n.getText('browser-cookie-locked-title', { browser: display }),
+            message: i18n.getText('browser-cookie-locked-message', { browser: display }),
+            warning: i18n.getText('browser-cookie-locked-warning', { browser: display }),
+            confirmText: i18n.getText('browser-cookie-close-confirm', { browser: display }),
+            cancelText: i18n.getText('cancel'),
+            danger: true
+        });
+        if (!confirmed) return false;
+
+        this.toast(i18n.getText('browser-cookie-closing', { browser: display }), 'info', 8000);
+        try {
+            const response = await fetch('/api/browser-cookies/close', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ browser })
+            });
+            const result = await response.json();
+            if (result.ok && !result.locked) return true;
+            const message = i18n.getText('browser-cookie-close-failed', { browser: display });
+            this.toast(message + (result.error || ''), 'error', 8000);
+            return false;
+        } catch (error) {
+            const message = i18n.getText('browser-cookie-close-failed', { browser: display });
+            this.toast(message + error.message, 'error', 8000);
+            return false;
+        }
+    }
+
     async startDownload() {
         if (!this.videoUrl.value.trim()) {
             this.toast(window.i18n.getText('video-url-placeholder'), 'warning');
             this.videoUrl.focus();
+            return;
+        }
+
+        // 选了「从浏览器读取 Cookie」就先确认浏览器没锁着 Cookie 数据库
+        if (this.usesBrowserCookies() && !(await this.ensureBrowserCookiesReady())) {
             return;
         }
 

@@ -4,19 +4,19 @@
 
 ## 直接下载（推荐，免编译 / 免 Git）
 
-[**ydui-win64-portable-v1.1.0.zip (约 105 MB)**](https://github.com/Crook-Ercp/new-ydui/releases/download/v1.1.0/ydui-win64-portable-v1.1.0.zip)
+[**ydui-win64-portable-v1.1.1.zip (约 103 MB)**](https://github.com/Crook-Ercp/new-ydui/releases/download/v1.1.1/ydui-win64-portable-v1.1.1.zip)
 
 下载后解压，进入 `ydui` 文件夹，双击 `launch.bat` 即可。压缩包里已经带了全部依赖：
 
 | 组件 | 版本 | 用途 |
 |---|---|---|
-| `ydui.exe` | 自编译版 v1.1.0 | 主程序（Rust + Actix Web 网页界面） |
+| `ydui.exe` | 自编译版 v1.1.1 | 主程序（Rust + Actix Web 网页界面） |
 | `yt-dlp.exe` | 2026.12.12 | 解析与下载引擎 |
 | `ffmpeg.exe` | 7.1 (gyan essentials) | 音视频合并（DASH 分离流必需） |
 | `aria2c.exe` | aria2-next 3.1.3 | 可选的多线程下载模式 |
 | `node.exe` | v24.21.0 | 供 yt-dlp 计算 YouTube n-challenge 签名 |
 
-压缩包的 SHA256 写在 [Release 说明](https://github.com/Crook-Ercp/new-ydui/releases/tag/v1.1.0) 里（本文件也在包内，所以在包内写自身哈希会自相矛盾）。
+压缩包的 SHA256 写在 [Release 说明](https://github.com/Crook-Ercp/new-ydui/releases/tag/v1.1.1) 里（本文件也在包内，所以在包内写自身哈希会自相矛盾）。
 
 > 压缩包里**没有** `cookies.txt`（含登录凭据，不能公开）。仓库里 `src/` 与 `static/` 是完整可编译源码（`cargo build --release`），二进制通过 [Releases](../../releases) 分发。
 
@@ -35,6 +35,7 @@
 1. 打开 [Releases](../../releases)，下载最新的 `ydui-win64-portable-vX.Y.Z.zip`，解压到任意目录（路径不要含中文或特殊字符更稳）。
 2. 进入解压出来的 `ydui` 文件夹，确认里面有：`ydui.exe`、`yt-dlp.exe`、`ffmpeg.exe`、`aria2c.exe`、`node.exe`、`launch.bat`、`yt-dlp.conf`。
 3. 需要下载登录后才能看的站点时，自己放一份 `cookies.txt` 到同一目录（压缩包不含它）。
+   > 界面上的「从浏览器读取 Cookie」**目前只有 Firefox 可用**：新版 Chrome / Edge / Brave 的 Cookie 使用 App-Bound 加密，yt-dlp 无法解密（上游限制 [yt-dlp#10927](https://github.com/yt-dlp/yt-dlp/issues/10927)）。选这几个浏览器时界面会直接说明，并提示改用 Firefox 或导出 `cookies.txt`。
 4. 双击 `launch.bat`。首次运行会弹出防火墙提示，允许即可。
 5. 浏览器自动打开 `http://127.0.0.1:2333`，粘贴链接开始下载，文件落在 `downloads` 文件夹。
 

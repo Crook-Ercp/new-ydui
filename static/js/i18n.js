@@ -59,7 +59,7 @@ const translations = {
         'preset-rateLimit-title': 'Limit to 5 MB/s',
         'preset-rateLimit-desc': 'Cap the download speed so it does not eat all bandwidth. Type --limit-rate 2M above to override it.',
         'preset-browser-title': 'Cookies from browser',
-        'preset-browser-desc': 'Use the account already signed in to your browser instead of cookies.txt. Handy when a site asks you to sign in.',
+        'preset-browser-desc': 'Use the account already signed in to your browser instead of cookies.txt. Handy when a site asks you to sign in. The browser must be closed first: while it runs, it locks the cookie database.',
         'logs-title': 'Download Logs',
         'logs-empty': 'Live yt-dlp progress and plain-language notes will show up here',
         'clear-logs': 'Clear Logs',
@@ -122,7 +122,18 @@ const translations = {
         'restart-overlay-title': 'Restarting the server…',
         'restart-overlay-sub': 'The page reloads automatically once the new server is ready. Keep this tab open.',
         'restart-overlay-done': 'Server is back. Reloading…',
-        'restart-timeout': 'The server did not come back up within 30 seconds. Please start ydui.exe manually and refresh the page.'
+        'restart-timeout': 'The server did not come back up within 30 seconds. Please start ydui.exe manually and refresh the page.',
+
+        // ---- Cookies from browser ----
+        'browser-cookie-locked-title': '{browser} is locking the cookie database',
+        'browser-cookie-locked-message': '{browser} is running, so it holds the cookie database open exclusively. yt-dlp cannot read your sign-in state while it does, and the download would fail immediately.',
+        'browser-cookie-locked-warning': 'Saving the download will close every {browser} window first (background processes included, forcibly ended if needed) so the cookies can be read. {browser} reopens with your tabs restored.',
+        'browser-cookie-close-confirm': 'Close {browser} and download',
+        'browser-cookie-closing': 'Closing {browser}…',
+        'browser-cookie-close-failed': 'Could not close {browser}: ',
+        'browser-cookie-appbound-title': '{browser} cookies are App-Bound encrypted',
+        'browser-cookie-appbound-message': 'Newer Chromium browsers encrypt their cookies so that only the browser itself can read them; yt-dlp gets the ciphertext but cannot decrypt it (upstream limit, yt-dlp#10927). Closing {browser} does not help.',
+        'browser-cookie-appbound-warning': 'Workarounds: install an export extension such as "Get cookies.txt LOCALLY", export the site and paste the content into "Cookie Content" (simplest), or install Firefox, sign in there and pick Firefox above (its cookies stay readable).'
     },
     zh: {
         'app-subtitle': '视频下载器',
@@ -177,7 +188,7 @@ const translations = {
         'preset-rateLimit-title': '限速 5 MB/s',
         'preset-rateLimit-desc': '限制下载速度，避免占满带宽；想换数值直接在上面的输入框里写 --limit-rate 2M 即可覆盖。',
         'preset-browser-title': '从浏览器读取 Cookie',
-        'preset-browser-desc': '不依赖 cookies.txt，直接用浏览器里已登录的账号；YouTube 提示要登录时很有用。',
+        'preset-browser-desc': '不依赖 cookies.txt，直接用浏览器里已登录的账号；YouTube 提示要登录时很有用。浏览器需先关闭，否则会锁住 Cookie 数据库导致读取失败。',
         'logs-title': '下载日志',
         'logs-empty': '开始下载后，这里会显示 yt-dlp 的实时进度与中文说明',
         'clear-logs': '清除日志',
@@ -240,7 +251,18 @@ const translations = {
         'restart-overlay-title': '正在重启服务…',
         'restart-overlay-sub': '新服务就绪后页面会自动刷新，请不要关闭此页面',
         'restart-overlay-done': '服务已恢复，正在刷新页面…',
-        'restart-timeout': '服务器 30 秒内没有恢复，请手动启动 ydui.exe 后刷新页面。'
+        'restart-timeout': '服务器 30 秒内没有恢复，请手动启动 ydui.exe 后刷新页面。',
+
+        // ---- 从浏览器读取 Cookie ----
+        'browser-cookie-locked-title': '{browser} 正在锁定 Cookie 数据库',
+        'browser-cookie-locked-message': '{browser} 运行时会把 Cookie 数据库独占打开，yt-dlp 读不到你的登录状态，下载会立刻失败。',
+        'browser-cookie-locked-warning': '继续下载会先关闭所有 {browser} 窗口（含后台进程，必要时强制结束），让 yt-dlp 能读到 Cookie；下次打开 {browser} 时标签页会自动恢复。',
+        'browser-cookie-close-confirm': '关闭 {browser} 并下载',
+        'browser-cookie-closing': '正在关闭 {browser}…',
+        'browser-cookie-close-failed': '关闭 {browser} 失败：',
+        'browser-cookie-appbound-title': '{browser} 的 Cookie 是 App-Bound 加密',
+        'browser-cookie-appbound-message': '新版 Chromium 浏览器把 Cookie 加密成只有浏览器自己能解开的形式，yt-dlp 拿到密文也解不了（上游限制 yt-dlp#10927）。关掉 {browser} 也没用。',
+        'browser-cookie-appbound-warning': '可行做法：① 在 {browser} 里装「Get cookies.txt LOCALLY」这类导出扩展，导出该站点的 cookies.txt，把内容粘贴到「Cookie 内容」框（最省事）；② 或安装 Firefox 并登录同一站点，在上面改选 Firefox（Firefox 的 Cookie 始终可读）。'
     }
 };
 

@@ -4,21 +4,21 @@
 
 ## 直接下载（推荐，免编译 / 免 Git）
 
-[**ydui-win64-portable-v1.0.0.zip (约 105 MB)**](https://github.com/Crook-Ercp/new-ydui/releases/download/v1.0.0/ydui-win64-portable-v1.0.0.zip)
+[**ydui-win64-portable-v1.1.0.zip (约 105 MB)**](https://github.com/Crook-Ercp/new-ydui/releases/download/v1.1.0/ydui-win64-portable-v1.1.0.zip)
 
 下载后解压，进入 `ydui` 文件夹，双击 `launch.bat` 即可。压缩包里已经带了全部依赖：
 
 | 组件 | 版本 | 用途 |
 |---|---|---|
-| `ydui.exe` | 自编译版 | 主程序（Rust + Actix Web 网页界面） |
-| `yt-dlp.exe` | 2026.11.23 | 解析与下载引擎 |
+| `ydui.exe` | 自编译版 v1.1.0 | 主程序（Rust + Actix Web 网页界面） |
+| `yt-dlp.exe` | 2026.12.12 | 解析与下载引擎 |
 | `ffmpeg.exe` | 7.1 (gyan essentials) | 音视频合并（DASH 分离流必需） |
 | `aria2c.exe` | aria2-next 3.1.3 | 可选的多线程下载模式 |
 | `node.exe` | v24.21.0 | 供 yt-dlp 计算 YouTube n-challenge 签名 |
 
-压缩包的 SHA256 写在 [Release 说明](https://github.com/Crook-Ercp/new-ydui/releases/tag/v1.0.0) 里（本文件也在包内，所以在包内写自身哈希会自相矛盾）。
+压缩包的 SHA256 写在 [Release 说明](https://github.com/Crook-Ercp/new-ydui/releases/tag/v1.1.0) 里（本文件也在包内，所以在包内写自身哈希会自相矛盾）。
 
-> 压缩包里**没有** `cookies.txt`（含登录凭据，不能公开）。仓库本身只存脚本与文档，二进制全部通过 [Releases](../../releases) 分发。
+> 压缩包里**没有** `cookies.txt`（含登录凭据，不能公开）。仓库里 `src/` 与 `static/` 是完整可编译源码（`cargo build --release`），二进制通过 [Releases](../../releases) 分发。
 
 ## 文件说明
 

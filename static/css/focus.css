@@ -1,0 +1,353 @@
+/* ==========================================================================
+   专注版 · 墨绿纸感
+   只保留一条视线：单列居中，下载列表排在表单下方，日志收进底部抽屉。
+   ========================================================================== */
+
+/* ---- 配色：暖纸 + 墨绿，Logo 用「墨绿 → 赭石」渐变 ---- */
+:root {
+    --bg: #f3f1ea;
+    --bg-tint: rgba(47, 125, 91, 0.07);
+    --bg-tint-2: rgba(201, 138, 58, 0.07);
+    --surface: #fbfaf5;
+    --surface-2: #f4f2ea;
+    --surface-3: #ebe8dd;
+    --surface-raised: #ffffff;
+    --border: #e2dfd2;
+    --border-strong: #cfcbba;
+
+    --text: #1f2a25;
+    --text-2: #4f5c55;
+    --text-3: #7f8a83;
+    --text-on-accent: #ffffff;
+
+    --accent-50: #eaf3ee;
+    --accent-100: #d3e7dc;
+    --accent-200: #a9d0bc;
+    --accent-300: #79b598;
+    --accent-400: #4d9673;
+    --accent-500: #2f7d5b;
+    --accent-600: #26664a;
+    --accent-700: #1d513a;
+    --accent-800: #163f2d;
+    --accent: #2f7d5b;
+    --accent-hover: #26664a;
+    --accent-active: #1d513a;
+    --accent-disabled: #a9c7b8;
+    --accent-soft: #eaf3ee;
+    --focus-ring: rgba(47, 125, 91, 0.26);
+
+    --brand-a: #2f7d5b;
+    --brand-b: #c98a3a;
+    --brand-glow: rgba(47, 125, 91, 0.3);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+
+    --shadow-sm: 0 1px 2px rgba(31, 42, 37, 0.05);
+    --shadow-md: 0 8px 24px rgba(31, 42, 37, 0.07);
+    --shadow-lg: 0 18px 44px rgba(31, 42, 37, 0.16);
+    --shadow-accent: 0 8px 20px rgba(47, 125, 91, 0.26);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #121614;
+        --bg-tint: rgba(107, 189, 147, 0.08);
+        --bg-tint-2: rgba(210, 154, 78, 0.07);
+        --surface: #191d1b;
+        --surface-2: #1e2320;
+        --surface-3: #262c28;
+        --surface-raised: #1f2421;
+        --border: #2b322e;
+        --border-strong: #3a423d;
+        --text: #e9efe9;
+        --text-2: #a9b6ae;
+        --text-3: #7d8a82;
+        --text-on-accent: #0f1a14;
+        --accent-50: #16241d;
+        --accent-100: #1b2e25;
+        --accent-200: #254436;
+        --accent-300: #35634d;
+        --accent-400: #58a37d;
+        --accent-500: #6bbd93;
+        --accent-600: #8ad0ab;
+        --accent-700: #aee0c6;
+        --accent-800: #d0eedd;
+        --accent: #6bbd93;
+        --accent-hover: #8ad0ab;
+        --accent-active: #2f7d5b;
+        --accent-disabled: #2b3d34;
+        --accent-soft: #16241d;
+        --focus-ring: rgba(107, 189, 147, 0.4);
+        --brand-a: #3f9d73;
+        --brand-b: #d29a4e;
+        --brand-glow: rgba(63, 157, 115, 0.35);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+        --shadow-accent: 0 8px 22px rgba(63, 157, 115, 0.3);
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #121614;
+    --bg-tint: rgba(107, 189, 147, 0.08);
+    --bg-tint-2: rgba(210, 154, 78, 0.07);
+    --surface: #191d1b;
+    --surface-2: #1e2320;
+    --surface-3: #262c28;
+    --surface-raised: #1f2421;
+    --border: #2b322e;
+    --border-strong: #3a423d;
+    --text: #e9efe9;
+    --text-2: #a9b6ae;
+    --text-3: #7d8a82;
+    --text-on-accent: #0f1a14;
+    --accent-50: #16241d;
+    --accent-100: #1b2e25;
+    --accent-200: #254436;
+    --accent-300: #35634d;
+    --accent-400: #58a37d;
+    --accent-500: #6bbd93;
+    --accent-600: #8ad0ab;
+    --accent-700: #aee0c6;
+    --accent-800: #d0eedd;
+    --accent: #6bbd93;
+    --accent-hover: #8ad0ab;
+    --accent-active: #2f7d5b;
+    --accent-disabled: #2b3d34;
+    --accent-soft: #16241d;
+    --focus-ring: rgba(107, 189, 147, 0.4);
+    --brand-a: #3f9d73;
+    --brand-b: #d29a4e;
+    --brand-glow: rgba(63, 157, 115, 0.35);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --shadow-accent: 0 8px 22px rgba(63, 157, 115, 0.3);
+}
+
+/* ---- 布局：一条主视线 ---- */
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    min-height: 100vh;
+    padding: var(--space-6) var(--space-5) 110px;
+    overflow-x: hidden;
+}
+
+.main-content,
+.sidebar {
+    width: 100%;
+    max-width: 880px;
+    min-width: 0;
+    padding: 0;
+}
+
+.main-content {
+    order: 1;
+}
+
+.sidebar {
+    order: 2;
+    height: auto;
+    background: transparent;
+    border-right: none;
+}
+
+.sidebar-content {
+    height: auto;
+}
+
+.sidebar-header {
+    padding: 0 0 var(--space-3);
+    border-bottom: none;
+}
+
+.sidebar-body {
+    padding: 0;
+    overflow: visible;
+}
+
+.sidebar-footer {
+    padding: var(--space-4) 0 0;
+    border-top: none;
+}
+
+/* 下载列表改成卡片墙 */
+#downloads-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+}
+
+/* ---- 顶栏 ---- */
+.app-bar {
+    max-width: none;
+    margin-bottom: var(--space-5);
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+}
+
+.brand-text h1 {
+    font-size: var(--text-xl);
+    letter-spacing: 0.02em;
+}
+
+/* ---- 卡片：更圆润、更轻 ---- */
+.card {
+    border-radius: var(--radius-lg);
+    border-color: var(--border);
+    box-shadow: var(--shadow-md);
+}
+
+.card-head {
+    padding: var(--space-5) var(--space-6) 0;
+    background-color: transparent;
+    border-bottom: none;
+}
+
+.card-body {
+    padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.card-head .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+}
+
+.card-title {
+    font-size: var(--text-lg);
+}
+
+/* ---- 表单：输入框是主角 ---- */
+input[type="text"],
+select,
+textarea {
+    min-height: 52px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+}
+
+.input-affix .input-icon {
+    left: 16px;
+}
+
+.input-affix input[type="text"] {
+    padding-left: 44px;
+}
+
+button#download-btn {
+    min-height: 56px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-lg);
+}
+
+/* ---- 日志：底部抽屉，默认只露一条把手 ---- */
+.logs-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    width: auto;
+    height: min(46vh, 460px);
+    background-color: var(--surface);
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--dur-slow) var(--ease);
+}
+
+.logs-panel.collapsed {
+    transform: translateY(calc(100% - 46px));
+}
+
+.logs-toggle {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    height: 46px;
+    background-color: var(--surface-2);
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: none;
+    color: var(--text-2);
+}
+
+.logs-toggle:hover {
+    background-color: var(--surface-3);
+    color: var(--text);
+}
+
+.logs-toggle .toggle-icon {
+    transform: rotate(-90deg);
+    transition: transform var(--dur-base) var(--ease);
+}
+
+.logs-panel.collapsed .logs-toggle .toggle-icon {
+    transform: rotate(90deg);
+}
+
+.logs-content-wrapper {
+    height: calc(100% - 46px);
+    padding: var(--space-4) var(--space-6);
+}
+
+/* ---- 切换坞：底部被日志抽屉占着，宽屏时挪到左上角的空白处 ---- */
+.page-dock {
+    top: 14px;
+    bottom: auto;
+    left: 14px;
+}
+
+.page-dock-menu {
+    top: calc(100% + 8px);
+    bottom: auto;
+}
+
+/* ---- 窄屏 ---- */
+@media (max-width: 1200px) {
+    .page-dock {
+        top: auto;
+        bottom: 16px;
+        left: 16px;
+    }
+
+    .page-dock-menu {
+        top: auto;
+        bottom: calc(100% + 8px);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-wrapper {
+        padding: var(--space-4) var(--space-4) 100px;
+    }
+
+    .card-head {
+        padding: var(--space-4) var(--space-4) 0;
+    }
+
+    .card-body {
+        padding: var(--space-3) var(--space-4) var(--space-5);
+    }
+
+    .logs-content-wrapper {
+        padding: var(--space-4);
+    }
+}

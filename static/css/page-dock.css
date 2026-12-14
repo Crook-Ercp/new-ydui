@@ -1,0 +1,132 @@
+/* ==========================================================================
+   界面切换坞（所有页面共用）
+   颜色全部走各页面自己的设计令牌，所以放到哪个主题里都协调。
+   ========================================================================== */
+
+.page-dock {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1200;
+    font-family: var(--font-sans);
+}
+
+/* 切换坞固定在左下角，会压住侧边栏底部的「浏览全部文件」，给它让出位置 */
+.sidebar-footer {
+    padding-bottom: 62px;
+}
+
+.page-dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        box-shadow var(--dur-fast) var(--ease);
+}
+
+.page-dock-toggle:hover,
+.page-dock-toggle[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.page-dock-toggle svg {
+    flex: none;
+}
+
+.page-dock-current {
+    color: var(--text-3);
+    font-weight: 500;
+}
+
+.page-dock-menu {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    width: 236px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation: dock-in var(--dur-base) var(--ease-out);
+}
+
+.page-dock-menu[hidden] {
+    display: none;
+}
+
+.page-dock-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+
+.page-dock-item:hover {
+    background-color: var(--surface-3);
+}
+
+.page-dock-item[aria-current="page"] {
+    background-color: var(--accent-soft);
+    color: var(--accent-700);
+    font-weight: 650;
+}
+
+.page-dock-swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.page-dock-item small {
+    margin-left: auto;
+    color: var(--text-3);
+    font-size: var(--text-xs);
+}
+
+@keyframes dock-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-dock {
+        left: 10px;
+        bottom: 10px;
+    }
+
+    .page-dock-current {
+        display: none;
+    }
+}
